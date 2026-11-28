@@ -4,3 +4,6 @@ data/*.jsonl
 __pycache__/
 .pytest_cache/
 .venv/
+
+# local tooling
+.claude/
