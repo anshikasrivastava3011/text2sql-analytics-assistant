@@ -1,0 +1,34 @@
+# Golden question set: each reference SQL defines the correct answer.
+# `python eval/run_eval.py` scores *execution accuracy* (same result set), not SQL text.
+# Reference SQL is portable (works on SQLite and PostgreSQL).
+- question: How many customers do we have?
+  sql: SELECT COUNT(*) FROM customers
+- question: How many customers are in each segment?
+  sql: SELECT segment, COUNT(*) FROM customers GROUP BY segment
+- question: What is our total revenue?
+  sql: |
+    SELECT ROUND(SUM(oi.quantity*oi.unit_price*(1-oi.discount)), 2)
+    FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status='completed'
+- question: Revenue by sales channel
+  sql: |
+    SELECT o.channel, ROUND(SUM(oi.quantity*oi.unit_price*(1-oi.discount)), 2)
+    FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status='completed' GROUP BY o.channel
+- question: Top 3 product categories by revenue
+  sql: |
+    SELECT c.name, ROUND(SUM(oi.quantity*oi.unit_price*(1-oi.discount)), 2) r
+    FROM order_items oi JOIN orders o ON o.id=oi.order_id JOIN products p ON p.id=oi.product_id
+    JOIN categories c ON c.id=p.category_id WHERE o.status='completed' GROUP BY c.name ORDER BY r DESC LIMIT 3
+- question: How many orders were cancelled?
+  sql: SELECT COUNT(*) FROM orders WHERE status='cancelled'
+- question: Which country has the most customers?
+  sql: SELECT country, COUNT(*) n FROM customers GROUP BY country ORDER BY n DESC LIMIT 1
+- question: What is the average order value for completed orders?
+  sql: |
+    SELECT ROUND(SUM(oi.quantity*oi.unit_price*(1-oi.discount)) / COUNT(DISTINCT o.id), 2)
+    FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.status='completed'
+- question: How many repeat customers do we have?
+  sql: |
+    SELECT COUNT(*) FROM (SELECT customer_id FROM orders WHERE status='completed'
+    GROUP BY customer_id HAVING COUNT(*) >= 2) t
+- question: What are the most common return reasons?
+  sql: SELECT reason, COUNT(*) n FROM returns GROUP BY reason ORDER BY n DESC
